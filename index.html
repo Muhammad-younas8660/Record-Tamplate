@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DMC Template — Universal Report Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#1a2744; --gold:#b8963e; --gold-light:#d4af6a;
+  --gold-pale:#f5ecd4; --cream:#fdf8ef; --dark:#0e1829;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+
+body{
+  font-family:'Crimson Pro',serif;
+  background:#1e2d3d;
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 10px;gap:18px;
+}
+
+/* ── EDITOR ── */
+.editor{width:100%;max-width:960px;background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.35);overflow:hidden;}
+.tab-bar{display:flex;background:var(--navy);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab-btn{
+  padding:12px 16px;border:none;background:transparent;
+  color:rgba(255,255,255,.5);font-family:'Playfair Display',serif;
+  font-size:.75rem;font-weight:600;letter-spacing:.05em;
+  cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;transition:all .2s;
+  flex-shrink:0;
+}
+.tab-btn:hover{color:rgba(255,255,255,.85);}
+.tab-btn.active{color:#fff;border-bottom-color:var(--gold);}
+.tab-panel{display:none;padding:20px 18px;}
+.tab-panel.active{display:block;}
+.sec-title{
+  font-family:'Playfair Display',serif;font-size:.9rem;color:var(--navy);
+  margin-bottom:12px;padding-bottom:7px;border-bottom:2px solid var(--gold-pale);
+  display:flex;align-items:center;gap:7px;
+}
+.fgrid{display:grid;gap:11px;margin-bottom:16px;}
+.fg2{grid-template-columns:1fr 1fr;}
+.fg3{grid-template-columns:1fr 1fr 1fr;}
+.fg4{grid-template-columns:1fr 1fr 1fr 1fr;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:.67rem;font-weight:700;color:#777;text-transform:uppercase;letter-spacing:.07em;}
+.field input,.field select,.field textarea{
+  border:1.5px solid #e0e0e0;border-radius:8px;padding:9px 11px;
+  font-family:'Crimson Pro',serif;font-size:.92rem;color:var(--navy);
+  background:#fafafa;transition:border-color .2s;
+  -webkit-appearance:none;width:100%;
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);background:#fff;}
+.hint{font-size:.67rem;color:#bbb;margin-top:3px;}
+
+/* Logo upload */
+.logo-drop{
+  border:2px dashed var(--gold);border-radius:10px;padding:14px;
+  text-align:center;cursor:pointer;background:var(--gold-pale);
+  transition:.2s;position:relative;min-height:60px;
+}
+.logo-drop:hover{background:#f0e4c4;}
+.logo-drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.logo-prev{max-height:60px;max-width:100px;object-fit:contain;margin:0 auto 5px;display:block;}
+.logo-txt{font-size:.75rem;color:#999;}
+
+/* Subject / student row */
+.srow{
+  display:grid;gap:6px;align-items:center;
+  background:#f9f9f9;border-radius:8px;padding:8px 10px;
+  border:1px solid #eee;margin-bottom:7px;
+}
+.srow-subj{grid-template-columns:24px 1fr 70px 70px 30px;}
+.srow-student{grid-template-columns:1fr 1fr 30px;}
+.sno{font-size:.72rem;color:#bbb;text-align:center;font-weight:700;}
+.srow input{
+  border:1.5px solid #e0e0e0;border-radius:6px;padding:7px 9px;
+  font-family:'Crimson Pro',serif;font-size:.88rem;color:var(--navy);width:100%;background:#fff;
+  -webkit-appearance:none;
+}
+.srow input:focus{outline:none;border-color:var(--gold);}
+.del-btn{
+  width:28px;height:28px;border-radius:50%;border:none;
+  background:#fee;color:#c0392b;font-size:.85rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0;
+}
+.del-btn:hover{background:#fcc;}
+.add-btn{
+  width:100%;padding:10px;border:2px dashed var(--navy);border-radius:8px;
+  background:transparent;color:var(--navy);font-family:'Playfair Display',serif;
+  font-size:.82rem;font-weight:600;cursor:pointer;transition:.2s;letter-spacing:.04em;
+  -webkit-appearance:none;
+}
+.add-btn:hover{background:rgba(26,39,68,.06);}
+
+/* Conduct editor */
+.copt{
+  display:flex;align-items:center;gap:9px;padding:8px 11px;
+  border-radius:8px;border:1.5px solid #e8e8e8;cursor:pointer;
+  transition:.15s;margin-bottom:6px;
+}
+.copt:hover{border-color:var(--gold);background:var(--gold-pale);}
+.copt.sel{border-color:var(--gold);background:var(--gold-pale);font-weight:600;color:var(--navy);}
+.copt input[type=radio]{accent-color:var(--gold);width:15px;height:15px;flex-shrink:0;}
+.copt .ctxt{
+  border:none;background:transparent;font-family:inherit;
+  font-size:.86rem;flex:1;outline:none;cursor:text;min-width:0;
+}
+.copt .cdel{border:none;background:transparent;color:#c0392b;font-size:.9rem;cursor:pointer;padding:0 3px;flex-shrink:0;}
+
+/* Action bar */
+.action-bar{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px 18px;border-top:1px solid #f0f0f0;}
+.btn{padding:11px 22px;border:none;border-radius:10px;font-family:'Playfair Display',serif;font-size:.86rem;font-weight:600;cursor:pointer;transition:all .2s;-webkit-appearance:none;}
+.btn-upd{background:var(--navy);color:#fff;}
+.btn-upd:hover{background:var(--dark);}
+.btn-prt{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:#fff;box-shadow:0 4px 14px rgba(184,150,62,.35);}
+.btn-prt:hover{box-shadow:0 6px 20px rgba(184,150,62,.5);}
+
+/* ── REPORT CARD ── */
+.card-wrapper{width:100%;max-width:960px;}
+.report-card{background:var(--cream);box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.outer-border{border:4px solid var(--navy);position:relative;}
+.inner-border{border:1.5px solid var(--gold);margin:5px;padding:18px 20px 15px;position:relative;}
+
+.corner{position:absolute;width:38px;height:38px;z-index:2;}
+.corner svg{width:100%;height:100%;}
+.c-tl{top:-2px;left:-2px;}
+.c-tr{top:-2px;right:-2px;transform:scaleX(-1);}
+.c-bl{bottom:-2px;left:-2px;transform:scaleY(-1);}
+.c-br{bottom:-2px;right:-2px;transform:scale(-1);}
+
+.card-header{display:flex;align-items:center;gap:14px;padding-bottom:11px;border-bottom:2px solid var(--gold);}
+.logo-cell{width:82px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+#cardLogoImg{max-width:78px;max-height:78px;object-fit:contain;border-radius:50%;border:2px solid var(--navy);padding:3px;background:#fff;}
+.seal-fb{width:74px;height:74px;border:2.5px solid var(--navy);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;}
+.seal-in{width:62px;height:62px;border:1px solid var(--gold);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#f5f0e8,#fff8f0);gap:2px;}
+.seal-ico{font-size:16px;}
+.seal-abbr{font-family:'Playfair Display',serif;font-size:7px;font-weight:700;color:var(--navy);text-align:center;text-transform:uppercase;line-height:1.2;}
+
+.hdr-center{flex:1;text-align:center;min-width:0;}
+.c-school-name{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:900;color:var(--navy);line-height:1.1;word-break:break-word;}
+.c-school-sub{font-family:'Crimson Pro',serif;font-size:.8rem;color:#999;font-style:italic;margin-top:2px;}
+.c-badge{font-family:'IM Fell English SC',serif;font-size:1.05rem;color:var(--gold);letter-spacing:.14em;margin:5px 0 3px;display:inline-block;padding:4px 16px;border:1.5px solid var(--gold);position:relative;}
+.c-badge::before,.c-badge::after{content:'◆';position:absolute;top:50%;transform:translateY(-50%);font-size:.4rem;color:var(--gold);}
+.c-badge::before{left:5px;}.c-badge::after{right:5px;}
+.c-exam{font-size:.82rem;color:#777;font-style:italic;letter-spacing:.05em;}
+.hdr-right{width:70px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:2.5rem;opacity:.65;}
+
+.student-strip{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 9px;padding:9px 12px;background:linear-gradient(135deg,rgba(26,39,68,.04),rgba(184,150,62,.06));border:1px solid rgba(184,150,62,.3);border-radius:4px;gap:2px 0;}
+.si-row{display:flex;align-items:center;padding:3px 5px;flex-wrap:wrap;gap:2px;}
+.si-lbl{font-family:'Playfair Display',serif;font-size:.74rem;font-weight:600;color:var(--navy);text-transform:uppercase;letter-spacing:.05em;min-width:100px;}
+.si-col{color:var(--gold);font-weight:700;margin:0 5px;}
+.si-val{font-family:'Playfair Display',serif;font-size:.9rem;font-weight:600;color:var(--dark);border-bottom:1px solid var(--gold);flex:1;padding-bottom:1px;word-break:break-word;}
+
+.card-body{display:grid;grid-template-columns:1fr .87fr;gap:14px;margin-top:9px;}
+
+/* Scrollable table wrapper */
+.marks-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:4px;}
+.marks-tbl{width:100%;border-collapse:collapse;font-size:.83rem;min-width:380px;}
+.marks-tbl thead tr{background:var(--navy);color:#fff;}
+.marks-tbl thead th{padding:6px 7px;text-align:center;font-family:'Playfair Display',serif;font-size:.7rem;font-weight:600;letter-spacing:.05em;white-space:nowrap;}
+.marks-tbl thead th:nth-child(2){text-align:left;}
+.marks-tbl tbody tr{border-bottom:1px solid rgba(184,150,62,.2);}
+.marks-tbl tbody tr:nth-child(even){background:rgba(245,236,212,.4);}
+.marks-tbl tbody td{padding:4px 6px;text-align:center;color:var(--dark);}
+.marks-tbl tbody td:nth-child(2){text-align:left;font-weight:500;}
+.marks-tbl tfoot tr{background:linear-gradient(135deg,var(--navy),#2a3d6b);color:#fff;}
+.marks-tbl tfoot td{padding:6px 7px;text-align:center;font-weight:700;}
+
+.summary-block{background:linear-gradient(135deg,rgba(26,39,68,.03),rgba(184,150,62,.05));padding:11px 14px;border:1px solid rgba(184,150,62,.25);border-radius:4px;}
+.s-title{font-family:'Playfair Display',serif;font-size:.78rem;color:var(--navy);font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px;border-bottom:1px solid var(--gold);padding-bottom:4px;}
+.s-row{display:flex;justify-content:space-between;padding:3px 0;font-size:.82rem;border-bottom:1px solid rgba(184,150,62,.12);}
+.s-row:last-child{border:none;}
+.s-lbl{color:#666;}
+.s-val{font-weight:700;color:var(--navy);}
+
+.conduct-block{margin-top:12px;}
+.cond-items{display:flex;flex-direction:column;gap:4px;}
+.ci{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:4px;background:rgba(255,255,255,.5);border:1px solid #e8e8e8;font-size:.8rem;}
+.ci.active{background:linear-gradient(135deg,var(--gold-pale),#f8f0de);border-color:var(--gold);font-weight:700;color:var(--navy);}
+.c-chk{width:18px;height:18px;border:1.5px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--gold);font-weight:700;}
+
+.footer-sig{margin-top:12px;display:flex;flex-direction:column;align-items:center;}
+.sig-lbl{font-family:'Playfair Display',serif;font-size:.78rem;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+.sig-line{width:140px;height:1.5px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin-bottom:4px;}
+.sig-final{font-family:'Crimson Pro',serif;font-size:.75rem;color:var(--navy);font-weight:600;font-style:italic;}
+
+.card-footer{margin-top:12px;padding-top:9px;border-top:1.5px solid var(--gold);text-align:center;}
+.f-txt{font-family:'Crimson Pro',serif;font-size:.72rem;color:#999;font-style:italic;}
+.f-txt span{color:var(--gold);font-weight:700;}
+
+/* ── MOBILE ADJUSTMENTS ── */
+@media(max-width:700px){
+  .fg2,.fg3,.fg4{grid-template-columns:1fr;}
+  .card-body{grid-template-columns:1fr;}
+  .c-school-name{font-size:1.3rem;}
+  .student-strip{grid-template-columns:1fr;gap:0;}
+  .si-lbl{min-width:90px;}
+  .si-val{font-size:.84rem;}
+  .marks-tbl{font-size:.76rem;}
+  .summary-block{font-size:.78rem;}
+  .conduct-block{font-size:.75rem;}
+  .card-footer{font-size:.7rem;}
+}
+@media print{
+  body{background:#fff;padding:0;}
+  .editor,.action-bar{display:none !important;}
+  .report-card{box-shadow:none;page-break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+  EDITOR PANEL
+════════════════════════════════════════════════════════════════════════ -->
+<div class="editor">
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="openTab('basic')">📋 Basic Info</button>
+    <button class="tab-btn" onclick="openTab('student')">👤 Student Fields</button>
+    <button class="tab-btn" onclick="openTab('subject')">📚 Subjects</button>
+    <button class="tab-btn" onclick="openTab('conduct')">⭐ Conduct</button>
+  </div>
+
+  <!-- Basic Info Tab -->
+  <div class="tab-panel active" id="tab_basic">
+    <div class="sec-title">🏫 School Information</div>
+    <div class="fgrid">
+      <div class="field">
+        <label>School Name</label>
+        <input type="text" id="f_schoolName" value="DIAMOND MODEL COLLEGE" oninput="renderCard()">
+      </div>
+      <div class="field">
+        <label>Subtitle (optional)</label>
+        <input type="text" id="f_schoolSub" value="Affiliated to Board of Intermediate Education" oninput="renderCard()">
+        <span class="hint">e.g. "Affiliated to…" or leave blank</span>
+      </div>
+    </div>
+
+    <div class="fgrid fg3">
+      <div class="field">
+        <label>Badge Text</label>
+        <input type="text" id="f_badge" value="REPORT CARD" oninput="renderCard()">
+      </div>
+      <div class="field">
+        <label>Exam Title</label>
+        <input type="text" id="f_exam" value="Annual Examination 2025" oninput="renderCard()">
+      </div>
+      <div class="field">
+        <label>Header Icon</label>
+        <input type="text" id="f_icon" value="🎓" oninput="renderCard()">
+        <span class="hint">emoji or symbol</span>
+      </div>
+    </div>
+
+    <div class="sec-title" style="margin-top:16px">🖼️ Logo & Seal</div>
+    <div class="fgrid fg2">
+      <div class="field">
+        <label>Upload Logo</label>
+        <div class="logo-drop">
+          <img id="logoPrev" class="logo-prev" style="display:none">
+          <span id="logoTxt" class="logo-txt">📁 Tap to upload PNG / JPG / SVG</span>
+          <input type="file" accept="image/*" onchange="handleLogo(this)">
+        </div>
+        <button class="add-btn" onclick="clearLogo()" style="margin-top:6px;padding:7px">Clear Logo</button>
+      </div>
+      <div class="field">
+        <label>Fallback Seal Text</label>
+        <textarea id="f_sealTxt" oninput="renderCard()" rows="3" style="resize:none">DIAMOND
+MODEL
+COLLEGE</textarea>
+        <span class="hint">shown if no logo uploaded</span>
+      </div>
+    </div>
+
+    <div class="sec-title" style="margin-top:16px">📊 Totals & Results</div>
+    <div class="fgrid fg4">
+      <div class="field">
+        <label>Total Marks</label>
+        <input type="text" id="f_tm" value="1100" oninput="renderCard()">
+      </div>
+      <div class="field">
+        <label>Obtained Marks</label>
+        <input type="text" id="f_om" value="962" oninput="renderCard()">
+      </div>
+      <div class="field">
+        <label>Percentage</label>
+        <input type="text" id="f_pct" value="87.45" oninput="renderCard()">
+      </div>
+      <div class="field">
+        <label>Grade</label>
+        <input type="text" id="f_grade" value="A+" oninput="renderCard()">
+      </div>
+    </div>
+
+    <div class="fgrid fg2">
+      <div class="field">
+        <label>Position</label>
+        <input type="text" id="f_pos" value="3rd" oninput="renderCard()">
+      </div>
+      <div class="field">
+        <label>Remarks</label>
+        <input type="text" id="f_remarks" value="Excellent Performance" oninput="renderCard()">
+      </div>
+    </div>
+
+    <div class="sec-title" style="margin-top:16px">✍️ Footer</div>
+    <div class="fgrid fg2">
+      <div class="field">
+        <label>Signature Label</label>
+        <input type="text" id="f_sigLbl" value="Principal" oninput="renderCard()">
+      </div>
+      <div class="field">
+        <label>Footer Tagline</label>
+        <input type="text" id="f_footTag" value="Committed to Excellence in Education" oninput="renderCard()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Fields Tab -->
+  <div class="tab-panel" id="tab_student">
+    <div class="sec-title">👤 Student Information Fields</div>
+    <div id="studentRows"></div>
+    <button class="add-btn" onclick="addStudentField()">➕ Add Field</button>
+  </div>
+
+  <!-- Subjects Tab -->
+  <div class="tab-panel" id="tab_subject">
+    <div class="sec-title">📚 Subjects & Marks</div>
+    <div class="srow srow-subj" style="background:var(--navy);color:#fff;margin-bottom:9px">
+      <span class="sno">#</span>
+      <span style="font-size:.7rem;font-weight:700">SUBJECT</span>
+      <span style="font-size:.7rem;font-weight:700;text-align:center">Total</span>
+      <span style="font-size:.7rem;font-weight:700;text-align:center">Obtain</span>
+      <span></span>
+    </div>
+    <div id="subjectRows"></div>
+    <button class="add-btn" onclick="addSubject()">➕ Add Subject</button>
+  </div>
+
+  <!-- Conduct Tab -->
+  <div class="tab-panel" id="tab_conduct">
+    <div class="sec-title">⭐ Conduct Options</div>
+    <div id="conductRows"></div>
+    <button class="add-btn" onclick="addConduct()">➕ Add Option</button>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn btn-upd" onclick="renderCard()">🔄 Update Card</button>
+    <button class="btn btn-prt" onclick="window.print()">🖨️ Print / Save PDF</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+  REPORT CARD OUTPUT
+════════════════════════════════════════════════════════════════════════ -->
+<div class="card-wrapper">
+  <div class="report-card">
+    <div class="outer-border">
+      <div class="corner c-tl"><svg viewBox="0 0 40 40"><path d="M0 0 L40 0 L40 3 L3 3 L3 40 L0 40 Z" fill="var(--gold)"/></svg></div>
+      <div class="corner c-tr"><svg viewBox="0 0 40 40"><path d="M0 0 L40 0 L40 3 L3 3 L3 40 L0 40 Z" fill="var(--gold)"/></svg></div>
+      <div class="corner c-bl"><svg viewBox="0 0 40 40"><path d="M0 0 L40 0 L40 3 L3 3 L3 40 L0 40 Z" fill="var(--gold)"/></svg></div>
+      <div class="corner c-br"><svg viewBox="0 0 40 40"><path d="M0 0 L40 0 L40 3 L3 3 L3 40 L0 40 Z" fill="var(--gold)"/></svg></div>
+
+      <div class="inner-border">
+        <!-- HEADER -->
+        <div class="card-header">
+          <div class="logo-cell">
+            <img id="cardLogoImg" style="display:none">
+            <div id="cardSeal" class="seal-fb">
+              <div class="seal-in">
+                <div class="seal-ico" id="cIcon">📖</div>
+                <div class="seal-abbr" id="cardSealTxt">DIAMOND<br>MODEL<br>COLLEGE</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hdr-center">
+            <div class="c-school-name" id="cSchoolName">DIAMOND MODEL COLLEGE</div>
+            <div class="c-school-sub" id="cSchoolSub">Affiliated to Board of Intermediate Education</div>
+            <div class="c-badge" id="cBadge">REPORT CARD</div>
+            <div class="c-exam" id="cExam">Annual Examination 2025</div>
+          </div>
+
+          <div class="hdr-right">🎓</div>
+        </div>
+
+        <!-- STUDENT STRIP -->
+        <div class="student-strip" id="cStudentStrip"></div>
+
+        <!-- BODY -->
+        <div class="card-body">
+          <div class="marks-table-wrap">
+            <table class="marks-tbl">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>SUBJECT</th>
+                  <th>TOTAL</th>
+                  <th>OBTAIN</th>
+                  <th>GRADE</th>
+                </tr>
+              </thead>
+              <tbody id="cMarksBody"></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="2">TOTAL</td>
+                  <td id="cTM">1100</td>
+                  <td id="cOM">962</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div>
+            <div class="summary-block">
+              <div class="s-title">Result Summary</div>
+              <div class="s-row">
+                <span class="s-lbl">Total Marks</span>
+                <span class="s-val" id="sTM">1100</span>
+              </div>
+              <div class="s-row">
+                <span class="s-lbl">Obtained</span>
+                <span class="s-val" id="sOM">962</span>
+              </div>
+              <div class="s-row">
+                <span class="s-lbl">Percentage</span>
+                <span class="s-val" id="sPct">87.45%</span>
+              </div>
+              <div class="s-row">
+                <span class="s-lbl">Grade</span>
+                <span class="s-val" id="sGrd">A+</span>
+              </div>
+              <div class="s-row">
+                <span class="s-lbl">Position</span>
+                <span class="s-val" id="sPos">3rd</span>
+              </div>
+            </div>
+
+            <div class="conduct-block">
+              <div class="s-title">Conduct</div>
+              <div class="cond-items" id="cConductList"></div>
+            </div>
+
+            <div class="summary-block" style="margin-top:11px">
+              <div class="s-title">Teacher's Remarks</div>
+              <div style="padding:5px 0;font-size:.82rem;color:var(--dark);font-style:italic" id="cRmk">Excellent Performance</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIGNATURE -->
+        <div class="footer-sig">
+          <div class="sig-lbl" id="cSigLbl">Principal</div>
+          <div class="sig-line"></div>
+          <div class="sig-final">Authorized Signature</div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="card-footer" id="cFooter">
+          <span class="f-txt">Committed to Excellence in Education</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let logoURL='';
+let studentFields=[
+  {label:'Student Name',val:'Muhammad Ahmed'},
+  {label:'Father Name',val:'Muhammad Khalid'},
+  {label:'Class',val:'10th'},
+  {label:'Section',val:'A'},
+  {label:'Roll Number',val:'2501'},
+  {label:'Date of Birth',val:'15-Jan-2009'}
+];
+let subjects=[
+  {name:'English',tM:'100',oM:'88'},
+  {name:'Urdu',tM:'100',oM:'92'},
+  {name:'Mathematics',tM:'100',oM:'85'},
+  {name:'Physics',tM:'100',oM:'90'},
+  {name:'Chemistry',tM:'100',oM:'87'},
+  {name:'Biology',tM:'100',oM:'91'},
+  {name:'Islamiat',tM:'50',oM:'47'},
+  {name:'Pakistan Studies',tM:'50',oM:'45'},
+  {name:'Computer Science',tM:'100',oM:'89'},
+  {name:'Physical Education',tM:'50',oM:'48'},
+  {name:'General Science',tM:'100',oM:'86'},
+  {name:'Social Studies',tM:'50',oM:'46'}
+];
+let conductOpts=['Excellent','Very Good','Good','Satisfactory','Needs Improvement'];
+let selConduct='Excellent';
+
+function openTab(nm){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab_'+nm).classList.add('active');
+}
+
+/* ════ LOGO ════ */
+function handleLogo(inp){
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    logoURL=e.target.result;
+    const p=document.getElementById('logoPrev');
+    p.src=logoURL; p.style.display='block';
+    document.getElementById('logoTxt').textContent='✅ '+f.name;
+  };
+  r.readAsDataURL(f);
+}
+function clearLogo(){
+  logoURL='';
+  document.getElementById('logoPrev').style.display='none';
+  document.getElementById('logoTxt').textContent='📁 Tap to upload PNG / JPG / SVG';
+}
+
+/* ════ STUDENT FIELDS ════ */
+function buildStudentRows(){
+  const c=document.getElementById('studentRows'); c.innerHTML='';
+  studentFields.forEach((f,i)=>{
+    c.innerHTML+=`
+      <div class="srow srow-student">
+        <input type="text" value="${esc(f.label)}" placeholder="Field Label"
+               oninput="studentFields[${i}].label=this.value">
+        <input type="text" value="${esc(f.val)}" placeholder="Value"
+               oninput="studentFields[${i}].val=this.value">
+        <button class="del-btn" onclick="rmStudent(${i})">✕</button>
+      </div>`;
+  });
+}
+function addStudentField(){studentFields.push({label:'Field',val:''});buildStudentRows();}
+function rmStudent(i){studentFields.splice(i,1);buildStudentRows();}
+
+/* ════ SUBJECTS ════ */
+function buildSubjectRows(){
+  const c=document.getElementById('subjectRows'); c.innerHTML='';
+  subjects.forEach((s,i)=>{
+    c.innerHTML+=`
+      <div class="srow srow-subj">
+        <span class="sno">${i+1}</span>
+        <input type="text" value="${esc(s.name)}" placeholder="Subject Name"
+               oninput="subjects[${i}].name=this.value">
+        <input type="text" value="${esc(s.tM)}" placeholder="—"
+               oninput="subjects[${i}].tM=this.value" style="text-align:center">
+        <input type="text" value="${esc(s.oM)}" placeholder="—"
+               oninput="subjects[${i}].oM=this.value" style="text-align:center">
+        <button class="del-btn" onclick="rmSubject(${i})">✕</button>
+      </div>`;
+  });
+}
+function addSubject(){subjects.push({name:'New Subject',tM:'',oM:''});buildSubjectRows();}
+function rmSubject(i){subjects.splice(i,1);buildSubjectRows();}
+
+/* ════ CONDUCT ════ */
+function buildConductRows(){
+  const c=document.getElementById('conductRows'); c.innerHTML='';
+  conductOpts.forEach((opt,i)=>{
+    const sel=opt===selConduct;
+    c.innerHTML+=`
+      <div class="copt${sel?' sel':''}" id="copt_${i}" onclick="pickConduct(${i})">
+        <input type="radio" name="cnd" ${sel?'checked':''} style="pointer-events:none">
+        <input class="ctxt" type="text" value="${esc(opt)}" onclick="event.stopPropagation()"
+               oninput="conductOpts[${i}]=this.value;if(${sel}) selConduct=this.value">
+        <button class="cdel" onclick="event.stopPropagation();rmConduct(${i})">✕</button>
+      </div>`;
+  });
+}
+function pickConduct(i){
+  selConduct=conductOpts[i];
+  document.querySelectorAll('.copt').forEach((el,j)=>el.classList.toggle('sel',j===i));
+  document.querySelectorAll('#conductRows input[type=radio]')[i].checked=true;
+}
+function addConduct(){conductOpts.push('New Option');buildConductRows();}
+function rmConduct(i){
+  if(conductOpts[i]===selConduct) selConduct=conductOpts[0]||'';
+  conductOpts.splice(i,1);buildConductRows();
+}
+
+/* ════ RENDER CARD ════ */
+function renderCard(){
+  const sn=document.getElementById('f_schoolName').value;
+  document.getElementById('cSchoolName').textContent=sn;
+
+  const sub=document.getElementById('f_schoolSub').value;
+  const subEl=document.getElementById('cSchoolSub');
+  if(sub){subEl.textContent=sub;subEl.style.display='block';}else subEl.style.display='none';
+
+  document.getElementById('cBadge').textContent=document.getElementById('f_badge').value;
+  document.getElementById('cExam').textContent=document.getElementById('f_exam').value;
+  document.getElementById('cIcon').textContent=document.getElementById('f_icon').value||'📖';
+
+  const imgEl=document.getElementById('cardLogoImg');
+  const sealEl=document.getElementById('cardSeal');
+  if(logoURL){
+    imgEl.src=logoURL; imgEl.style.display='block'; sealEl.style.display='none';
+  } else {
+    imgEl.style.display='none'; sealEl.style.display='flex';
+    document.getElementById('cardSealTxt').innerHTML=
+      document.getElementById('f_sealTxt').value.replace(/\n/g,'<br>');
+  }
+
+  const strip=document.getElementById('cStudentStrip');
+  strip.innerHTML='';
+  studentFields.forEach(f=>{
+    strip.innerHTML+=`
+      <div class="si-row">
+        <span class="si-lbl">${f.label}</span>
+        <span class="si-col">:</span>
+        <span class="si-val">${f.val.toUpperCase()}</span>
+      </div>`;
+  });
+
+  const tbody=document.getElementById('cMarksBody');
+  tbody.innerHTML='';
+  subjects.forEach((s,i)=>{
+    tbody.innerHTML+=`
+      <tr>
+        <td>${i+1}</td>
+        <td>${s.name}</td>
+        <td>${s.tM||'—'}</td>
+        <td>${s.oM||'—'}</td>
+        <td></td>
+      </tr>`;
+  });
+
+  const tm=document.getElementById('f_tm').value;
+  const om=document.getElementById('f_om').value;
+  const pct=document.getElementById('f_pct').value;
+  const grd=document.getElementById('f_grade').value.toUpperCase();
+  const pos=document.getElementById('f_pos').value;
+  const rmk=document.getElementById('f_remarks').value;
+
+  document.getElementById('cTM').textContent=tm;
+  document.getElementById('cOM').textContent=om;
+  document.getElementById('cRmk').textContent=rmk;
+  document.getElementById('sTM').textContent=tm;
+  document.getElementById('sOM').textContent=om;
+  document.getElementById('sPct').textContent=pct+'%';
+  document.getElementById('sGrd').textContent=grd;
+  document.getElementById('sPos').textContent=pos;
+
+  const cl=document.getElementById('cConductList');
+  cl.innerHTML='';
+  conductOpts.forEach(opt=>{
+    const a=opt===selConduct;
+    cl.innerHTML+=`
+      <div class="ci${a?' active':''}">
+        <span>${opt}</span>
+        <div class="c-chk">${a?'✓':''}</div>
+      </div>`;
+  });
+
+  document.getElementById('cSigLbl').textContent=document.getElementById('f_sigLbl').value;
+  document.getElementById('cFooter').innerHTML=
+    `<span>${document.getElementById('f_footTag').value}</span>`;
+}
+
+function esc(s){ return (s||'').replace(/"/g,'&quot;'); }
+
+buildStudentRows();
+buildSubjectRows();
+buildConductRows();
+renderCard();
+</script>
+</body>
+</html>
